@@ -11,13 +11,13 @@ GUIDE_GO = 'guide_pointracego'
 # 挑战没成功时额外重试的次数（1 表示最多打两次）
 CHALLENGE_RETRY = 1
 
-# 战斗失败时会弹出「胜败乃兵家常事」，点击它之后才会回到挑战界面。
-# 用「胜败乃兵」做关键词（子串匹配），比整句更抗 OCR 误读。
-LOSE_KEYWORD = '胜败乃兵'
+# 战斗失败时会弹出「试试以下变强途径吧」，点击它之后才会回到挑战界面。
+# 关键词就是这句原文（子串匹配）。
+LOSE_KEYWORD = '试试以下变强途径吧'
 LOSE_WAIT = 1.0        # 点掉之后的等待（用户指定 1 秒）
 LOSE_MAX_CLICKS = 10  # 最多点几次，防止一直匹配到同一处死循环
-# 「胜败乃兵家常事」那个界面上要点的位置（用户实测：点文字本身不管用）
-# 点掉「确定」之后，等「胜败乃兵家常事」淡入最多几轮（每轮 1 秒）
+# 「试试以下变强途径吧」那个界面上要点的位置（用户实测：点文字本身不管用）
+# 点掉「确定」之后，等「试试以下变强途径吧」淡入最多几轮（每轮 1 秒）
 LOSE_APPEAR_LOOPS = 4
 LOSE_CLICK_REL = (0.917, 0.100)
 
@@ -207,10 +207,10 @@ class PointRaceTask(GuideNavTask):
                 self.sleep(1.5)
                 continue
 
-            # 两个都没有：可能是「胜败乃兵家常事」还盖在画面上，
+            # 两个都没有：可能是「试试以下变强途径吧」还盖在画面上，
             # 也可能是还在切画面（结算/淡出）—— 先试着点掉提示，再等一下。
             if self.clear_lose_prompt():
-                self.log_info(f"[选对手] 第 {i} 次：点掉了「胜败乃兵家常事」，重新看界面")
+                self.log_info(f"[选对手] 第 {i} 次：点掉了「试试以下变强途径吧」，重新看界面")
                 continue
             self.log_warning(f"[选对手] 第 {i} 次：既没有 {POWER_FEATURE}，"
                              f"也没有 pointrace_challenge，等待画面切换")
@@ -226,15 +226,15 @@ class PointRaceTask(GuideNavTask):
     def wait_challenge_result(self, max_polls=30, interval=2.0):
         """挑战后轮询等待结果：以下任一出现都算这一场结束了。
 
-          * 输了：先出现一个「确定」按钮 -> 点它 -> 出现「胜败乃兵家常事」
+          * 输了：先出现一个「确定」按钮 -> 点它 -> 出现「试试以下变强途径吧」
             -> 点掉它 -> 回到带 pointrace_challenge 的挑战界面
-            （「胜败乃兵家常事」可能连弹多次，所以要循环点到它消失）
+            （「试试以下变强途径吧」可能连弹多次，所以要循环点到它消失）
           * '当前积分' / '确定' —— 正常结算
 
         默认 30 次 × 2 秒 ≈ 60 秒。
         """
         for attempt in range(max_polls):
-            # 战斗失败：弹「胜败乃兵家常事」，点掉它才会回到挑战界面
+            # 战斗失败：弹「试试以下变强途径吧」，点掉它才会回到挑战界面
             if self.clear_lose_prompt():
                 return True
 
@@ -250,7 +250,7 @@ class PointRaceTask(GuideNavTask):
             if self.click_ocr_text("确定", time_out=1.0):
                 self.log_info(f"第 {attempt + 1} 次轮询识别到'确定'")
                 self.sleep(LOSE_WAIT)
-                # 输了的话，点掉「确定」之后才弹「胜败乃兵家常事」，
+                # 输了的话，点掉「确定」之后才弹「试试以下变强途径吧」，
                 # 而且它要淡入一会儿才看得见 —— 所以这里多等几轮。
                 self.clear_lose_prompt(wait_loops=LOSE_APPEAR_LOOPS)
                 return True
@@ -263,10 +263,10 @@ class PointRaceTask(GuideNavTask):
     # ================= 失败提示 =================
 
     def clear_lose_prompt(self, wait_loops=1):
-        """点掉「胜败乃兵家常事」，返回 True 表示这一场确实输了且已处理完。
+        """点掉「试试以下变强途径吧」，返回 True 表示这一场确实输了且已处理完。
 
         输了之后的顺序（用户说明）:
-            挑战 -> 输了 -> 出现「确定」-> 点它 -> 出现「胜败乃兵家常事」
+            挑战 -> 输了 -> 出现「确定」-> 点它 -> 出现「试试以下变强途径吧」
             -> 点掉它 -> 回到带 pointrace_challenge 的挑战界面
 
         ``wait_loops``：先最多等几轮（每轮 1 秒）它出现。
@@ -292,17 +292,17 @@ class PointRaceTask(GuideNavTask):
             # 点的是**固定坐标**（用户说明：点文字本身不管用）
             self.click_relative(*LOSE_CLICK_REL)
             lose_clicks += 1
-            self.log_info(f"第 {k}/{LOSE_MAX_CLICKS} 次点击「胜败乃兵家常事」"
+            self.log_info(f"第 {k}/{LOSE_MAX_CLICKS} 次点击「试试以下变强途径吧」"
                           f"（这一场没赢）点 rel{LOSE_CLICK_REL}")
             self.sleep(LOSE_WAIT)      # 等 1 秒再回去检测
 
         if not lose_clicks:
             return False
         if lose_clicks >= LOSE_MAX_CLICKS:
-            self.log_warning(f"「胜败乃兵家常事」连点 {LOSE_MAX_CLICKS} 次还在，"
+            self.log_warning(f"「试试以下变强途径吧」连点 {LOSE_MAX_CLICKS} 次还在，"
                              f"先继续，交给后面的流程处理")
         else:
-            self.log_info(f"「胜败乃兵家常事」已消失（共点了 {lose_clicks} 次）")
+            self.log_info(f"「试试以下变强途径吧」已消失（共点了 {lose_clicks} 次）")
         return True
 
     # ================= 挑战次数检测 =================
@@ -500,7 +500,7 @@ class PointRaceTask(GuideNavTask):
     def has_ocr_text(self, keyword, time_out=1.0):
         """**只检测**有没有这段文字，不点击。
 
-        click_ocr_text 会顺手把文字点一下；「胜败乃兵家常事」这个界面
+        click_ocr_text 会顺手把文字点一下；「试试以下变强途径吧」这个界面
         要点的不是文字本身（用户实测点文字不管用），所以这里拆成一个
         纯检测的版本。
         """
