@@ -500,11 +500,15 @@ class PointRaceTask(GuideNavTask):
     def has_ocr_text(self, keyword, time_out=1.0):
         """**只检测**有没有这段文字，不点击。
 
-        click_ocr_text 会顺手把文字点一下；「试试以下变强途径吧」这个界面
-        要点的不是文字本身（用户实测点文字不管用），所以这里拆成一个
-        纯检测的版本。
+        click_ocr_text 会顺手把文字点一下；失败提示那个界面要点的不是
+        文字本身（用户实测点文字不管用），所以这里拆成一个纯检测的版本。
+
+        ⚠️ 必须用 ``re.compile`` 做**子串**匹配：
+        ``wait_ocr(match=[普通字符串])`` 是**精确匹配**，而 OCR 给出的是
+        「胜败乃兵家常事」这样的整句，查「胜败乃兵」会永远对不上
+        （2026-11-29 日志：字明明在画面上，4 次检查全落空）。
         """
-        boxes = self.wait_ocr(match=[keyword], time_out=time_out)
+        boxes = self.wait_ocr(match=[re.compile(keyword)], time_out=time_out)
         return bool(boxes)
 
     def click_ocr_text(self, keyword, time_out=0.5):
