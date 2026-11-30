@@ -23,10 +23,12 @@ SHARE_TARGET_TIMEOUT = 2.0
 # 分享页打开后，如果不是直接出现 personal_share，可能先走「称号」引导页：
 #   本周忍道称号 -> 本次获得格斗称号（一般这个顺序，也可能单独出现）
 # 用模板识别页面，点对应的按钮翻过去，直到 personal_share 出现。
-#   share_rendaochenghao -> rendaochenghao_next
+#   share_rendaochenghao -> rendaochenghao_confirm
 #   share_gedouchenghao  -> gedouchenghao_confirm
 TITLE_STEPS = (
-    ('share_rendaochenghao', 'rendaochenghao_next'),
+    # 2026-11-30 界面改版：本周忍道称号页的按钮从 rendaochenghao_next
+    # 变成了 rendaochenghao_confirm（实测旧模板在这一页只有 0.31，点不到）
+    ('share_rendaochenghao', 'rendaochenghao_confirm'),
     ('share_gedouchenghao', 'gedouchenghao_confirm'),
 )
 TITLE_STEP_TIMEOUT = 1.0     # 找页面模板 / 点按钮各等多久
@@ -56,7 +58,7 @@ class ShareTask(PageNavTask):
 
             点左上角分享入口，进入分享页面（一轮只点一次）
               若没出现 personal_share，先处理「称号」引导页
-                （share_rendaochenghao -> rendaochenghao_next
+                （share_rendaochenghao -> rendaochenghao_confirm
                   share_gedouchenghao  -> gedouchenghao_confirm）
               检测并点击 personal_share（最多 3 次）
                 每次点完等 1 秒，检测有没有 share_qq / share_wechat

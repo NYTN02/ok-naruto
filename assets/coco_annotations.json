@@ -269,6 +269,12 @@
             "file_name": "images/3.png",
             "width": 1600,
             "height": 900
+        },
+        {
+            "id": 51,
+            "file_name": "images/2.png",
+            "width": 1600,
+            "height": 900
         }
     ],
     "annotations": [
@@ -1558,6 +1564,19 @@
             ],
             "area": 10260,
             "iscrowd": 0
+        },
+        {
+            "id": 100,
+            "image_id": 51,
+            "category_id": 100,
+            "bbox": [
+                428,
+                799,
+                193,
+                70
+            ],
+            "area": 13510,
+            "iscrowd": 0
         }
     ],
     "categories": [
@@ -2054,6 +2073,11 @@
         {
             "id": 99,
             "name": "gedouchenghao_confirm",
+            "supercategory": ""
+        },
+        {
+            "id": 100,
+            "name": "rendaochenghao_confirm",
             "supercategory": ""
         }
     ]
