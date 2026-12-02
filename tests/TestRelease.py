@@ -2337,5 +2337,27 @@ class TestMissionEntryText(unittest.TestCase):
         self.assertEqual(['小队突袭', '小队'], pats)
 
 
+class TestNoStrayUnaryPlus(unittest.TestCase):
+    """src 下不许出现以 ``+ '字符串'`` 开头的独立语句。
+
+    这种写法**语法合法**，所以 py_compile、import 都不会报错；
+    但它等价于 ``+'字符串'``，运行时抛
+    ``TypeError: bad operand type for unary +: 'str'`` ——
+    2026-11-07 的启动超时日志里就是这么炸的：
+    本该提示"关闭应用保活"，结果抛出这个 TypeError，
+    用户只看到一句看不懂的报错。
+    """
+
+    def test_no_line_starts_with_unary_plus_string(self):
+        import re
+        bad = []
+        for path in sorted(pathlib.Path('src').rglob('*.py')):
+            with open(path, encoding='utf-8') as f:
+                for no, line in enumerate(f, 1):
+                    if re.match(r"\s*\+\s*[\"']", line):
+                        bad.append(f'{path}:{no}: {line.strip()[:60]}')
+        self.assertEqual([], bad, '出现独立的 unary plus 字符串：\n' + '\n'.join(bad))
+
+
 if __name__ == '__main__':
     unittest.main()

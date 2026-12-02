@@ -347,8 +347,8 @@ def _patch_keep_alive_check():
         if str(value).lower() == 'true':
             logger.error(
                 '请在 MuMu 模拟器设置 →「其他」里关闭「应用保活」'
-                '（Please turn off "Keep alive in the background"）')
-            + '；或把截图方式改成「ADB截图」'
+                '（Please turn off "Keep alive in the background"）'
+                '；或把截图方式改成「ADB截图」')
             raise Exception(
                 'Please turn off enable background keep alive in MuMuPlayer settings')
         return True
