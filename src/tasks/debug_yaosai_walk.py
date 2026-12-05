@@ -19,7 +19,11 @@ WAIT_PATTERNS = (re.compile('等待时间'), re.compile('预计时间'))
 WAIT_CHECK_TIMEOUT = 0.5
 
 # 默认按住的点（和正式任务一致）
-DEFAULT_HOLD_REL = (0.266, 0.762)
+WALK_FROM = (0.170, 0.762)      # 起点（和正式任务一致）
+WALK_TO = (0.266, 0.762)        # 终点（也是按住的点）
+WALK_DURATION = 0.5             # 拖动本身多快（照抄忍道指引）
+WALK_AFTER = 1.0                # 松手后等多久（照抄忍道指引）
+DEFAULT_HOLD_REL = WALK_TO
 HOLD_AFTER = 0.3
 
 
@@ -46,17 +50,21 @@ class DebugYaosaiWalkTask(PageNavTask):
         x = int(self.width * rel[0])
         y = int(self.height * rel[1])
 
-        # ⚠️ 不能用 interaction.click(down_time=...)：
-        #    实测 ADB 通道会忽略 down_time（实际只按了 0.05s，人物只抖一下）。
-        #    按住必须走 swipe + 长 settle_time —— IPC 的 swipe_nemu 会在终点保持。
-        #    起点终点差 1 像素，只为制造"一次按下"，位移可以忽略。
-        try:
-            self.swipe(x, y, x + 1, y, duration=0.05,
-                       settle_time=seconds, after_sleep=0.1)
-            return True
-        except Exception as e:
-            self.log_warning(f"swipe 按住失败: {e}")
-            return False
+        # 照抄 guide_nav.gesture 的做法：真拖一段距离 + settle 在终点按住。
+        # ⚠️ 不能用"起点终点差 1 像素"：那会被当成**点击**，不会保持按住
+        #    （实测"完全没反应"，人物连抖都不抖）。
+        x1 = int(self.width * WALK_FROM[0])
+        y1 = int(self.height * WALK_FROM[1])
+        x2 = int(self.width * WALK_TO[0])
+        y2 = int(self.height * WALK_TO[1])
+        duration = WALK_DURATION
+        settle = seconds
+        self.log_info(f"[手势] 按住拖动 ({x1},{y1}) -> ({x2},{y2}) "
+                      f"duration={duration}s settle={settle}s "
+                      f"之后等 {WALK_AFTER}s")
+        self.swipe(x1, y1, x2, y2, duration=duration,
+                   settle_time=settle, after_sleep=WALK_AFTER)
+        return True
 
     def has_wait_text(self):
         try:
@@ -101,7 +109,7 @@ class DebugYaosaiWalkTask(PageNavTask):
                 return
             self.log_info(f"===== 第 {i}/{rounds} 次按住开始 =====")
             t0 = time.time()
-            ok = self.hold_at(rel, seconds)
+            ok = self.hold_at(WALK_TO, seconds)
             spent = time.time() - t0
             self.log_info(f"第 {i} 次按住结束：成功={ok} 实际耗时 {spent:.2f}s"
                           + ("（≈设定值 ✓）" if spent >= seconds * 0.8

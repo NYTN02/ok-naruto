@@ -31,9 +31,10 @@ NOT_IN_YAOSAI_MSG = '请在要塞里启动任务！'
 # 向右走：直接在 rel(0.266, 0.762) **按住不放**
 # （ok-script 没有 touch_down/touch_up，用"极短 drag + 超长 settle_time"
 #   等效于按住这个点不动；settle 在 IPC / u2 上都有效）
-WALK_HOLD_REL = (0.266, 0.762)
+WALK_FROM = (0.170, 0.762)      # 起点
+WALK_TO = (0.266, 0.762)        # 终点（拖到这里后按住）
 WALK_HOLD = 5.0            # 每次按住多少秒（用户指定 5 秒）
-WALK_DRAG = 0.05           # 拖动本身多快（只为制造一次按下，几乎不动）
+WALK_DURATION = 0.5             # 拖动本身多快（照抄忍道指引）
 WALK_AFTER = 0.3           # 松开后等多久再去查 OCR
 WALK_MAX = 40              # 最多按几次，防死循环
 WALK_CHECK_TIMEOUT = 0.3   # 每次松开后查 OCR 的超时
@@ -110,17 +111,21 @@ class YaoSaiTask(CombatTask):
         x = int(self.width * rel[0])
         y = int(self.height * rel[1])
 
-        # ⚠️ 不能用 interaction.click(down_time=...)：
-        #    实测 ADB 通道会忽略 down_time（实际只按了 0.05s，人物只抖一下）。
-        #    按住必须走 swipe + 长 settle_time —— IPC 的 swipe_nemu 会在终点保持。
-        #    起点终点差 1 像素，只为制造"一次按下"，位移可以忽略。
-        try:
-            self.swipe(x, y, x + 1, y, duration=0.05,
-                       settle_time=seconds, after_sleep=0.1)
-            return True
-        except Exception as e:
-            self.log_warning(f"swipe 按住失败: {e}")
-            return False
+        # 照抄 guide_nav.gesture 的做法：真拖一段距离 + settle 在终点按住。
+        # ⚠️ 不能用"起点终点差 1 像素"：那会被当成**点击**，不会保持按住
+        #    （实测"完全没反应"，人物连抖都不抖）。
+        x1 = int(self.width * WALK_FROM[0])
+        y1 = int(self.height * WALK_FROM[1])
+        x2 = int(self.width * WALK_TO[0])
+        y2 = int(self.height * WALK_TO[1])
+        duration = WALK_DURATION
+        settle = seconds
+        self.log_info(f"[手势] 按住拖动 ({x1},{y1}) -> ({x2},{y2}) "
+                      f"duration={duration}s settle={settle}s "
+                      f"之后等 {WALK_AFTER}s")
+        self.swipe(x1, y1, x2, y2, duration=duration,
+                   settle_time=settle, after_sleep=WALK_AFTER)
+        return True
 
     def in_yaosai(self):
         """当前是否在要塞主界面。"""
@@ -154,13 +159,13 @@ class YaoSaiTask(CombatTask):
 
     def walk_until_waiting(self):
         """向右走，直到出现「等待时间」/「预计时间」。"""
-        self.log_info(f"向右走：在 rel{WALK_HOLD_REL} 按住 {WALK_HOLD}s，"
+        self.log_info(f"向右走：在 rel{WALK_TO} 按住 {WALK_HOLD}s，"
                       f"松开后查一次「等待时间/预计时间」")
         for i in range(1, WALK_MAX + 1):
             if self.should_stop('自动要塞'):
                 return False
             t0 = time.time()
-            if not self.hold_at(WALK_HOLD_REL, WALK_HOLD):
+            if not self.hold_at(WALK_TO, WALK_HOLD):
                 return False
             spent = time.time() - t0
             self.log_info(f"第 {i} 次按住结束，实际耗时 {spent:.1f}s")
