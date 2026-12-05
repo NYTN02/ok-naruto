@@ -12,14 +12,14 @@
     6. 再查 ``yaosai_main``：没有 -> 结束并提示；有 -> 回到第 2 步
 
 关于"按住不放"：
-    ok-script 的交互层只有 ``swipe(from, to, duration, settle_time)`` 和
-    ``click``，**没有** touch_down / touch_up 原语，所以做不到"一直按着不松"。
-    这里用**连续短拖动**模拟：每次拖 1.2 秒，拖完立刻查一次 OCR，
-    没到位就再拖一次。效果是人物持续向右走、我们边走边看提示。
-    想更接近"按住不放"就把 ``WALK_DURATION`` 调大（代价是发现提示更晚）。
+    ok-script 的交互层只有 ``swipe(from, to, duration, settle_time)``，
+    **没有** touch_down / touch_up。这里用"起点≈终点 + 超长 settle_time"
+    等效于**在那个点上按住不动**：每次按住 ``WALK_HOLD`` 秒，
+    松开后查一次 OCR，没看到提示就再按住一次。
 """
 
 import re
+import time
 
 from src.tasks.combat_task import CombatTask
 
@@ -28,14 +28,15 @@ YAOSAI_WIN = 'yaosai_win'
 YAOSAI_LOSE = 'yaosai_lose'
 NOT_IN_YAOSAI_MSG = '请在要塞里启动任务！'
 
-# 向右走（做法参考 guide_nav.gesture：靠 settle_time 保持"按住"）
-WALK_FROM = (0.170, 0.762)
-WALK_TO = (0.266, 0.762)
-WALK_DURATION = 0.5          # 拖动本身多快（IPC 上被忽略，纯 ADB 上生效）
-WALK_SETTLE = 5.0            # ★ 拖到右边后**继续按住 5 秒** = 人物持续向右走（用户指定）
-WALK_AFTER = 0.3             # 松手后等多久再去查 OCR
-WALK_MAX = 40                # 最多拖几次，防死循环
-WALK_CHECK_TIMEOUT = 0.3     # 每次松手后查 OCR 的超时
+# 向右走：直接在 rel(0.266, 0.762) **按住不放**
+# （ok-script 没有 touch_down/touch_up，用"极短 drag + 超长 settle_time"
+#   等效于按住这个点不动；settle 在 IPC / u2 上都有效）
+WALK_HOLD_REL = (0.266, 0.762)
+WALK_HOLD = 5.0            # 每次按住多少秒（用户指定 5 秒）
+WALK_DRAG = 0.05           # 拖动本身多快（只为制造一次按下，几乎不动）
+WALK_AFTER = 0.3           # 松开后等多久再去查 OCR
+WALK_MAX = 40              # 最多按几次，防死循环
+WALK_CHECK_TIMEOUT = 0.3   # 每次松开后查 OCR 的超时
 
 # 「等待时间 / 预计时间」
 WAIT_PATTERNS = (re.compile('等待时间'), re.compile('预计时间'))
@@ -99,6 +100,34 @@ class YaoSaiTask(CombatTask):
 
     # ---------------- 判定 ----------------
 
+    def hold_at(self, rel, seconds):
+        """在 rel 点**真正按住** seconds 秒，返回是否成功。
+
+        优先用底层 ``interaction.click(x, y, down_time=seconds)`` ——
+        这才是"按下 -> 保持 -> 抬起"；``swipe`` 的 settle_time 在部分通道上
+        对"起点≈终点"的拖动不生效（人根本没走，却立刻被判定"没提示"）。
+        """
+        x = int(self.width * rel[0])
+        y = int(self.height * rel[1])
+
+        inter = getattr(getattr(self, 'executor', None), 'interaction', None)
+        if inter is not None and hasattr(inter, 'click'):
+            try:
+                inter.click(x, y, down_time=seconds)
+                return True
+            except TypeError as e:
+                self.log_warning(f"底层 click 不支持 down_time（{e}），退回 swipe")
+            except Exception as e:
+                self.log_warning(f"底层 click 出错: {e}，退回 swipe")
+
+        try:
+            self.swipe(x, y, x + 1, y, duration=0.05,
+                       settle_time=seconds, after_sleep=0.2)
+            return True
+        except Exception as e:
+            self.log_warning(f"swipe 按住失败: {e}")
+            return False
+
     def in_yaosai(self):
         """当前是否在要塞主界面。"""
         try:
@@ -131,24 +160,21 @@ class YaoSaiTask(CombatTask):
 
     def walk_until_waiting(self):
         """向右走，直到出现「等待时间」/「预计时间」。"""
-        self.log_info(f"向右走：{WALK_FROM} -> {WALK_TO}，"
-                      f"拖到位后按住 {WALK_SETTLE}s（人物持续走）")
+        self.log_info(f"向右走：在 rel{WALK_HOLD_REL} 按住 {WALK_HOLD}s，"
+                      f"松开后查一次「等待时间/预计时间」")
         for i in range(1, WALK_MAX + 1):
             if self.should_stop('自动要塞'):
                 return False
-            try:
-                # 和 guide_nav.gesture 一样的传参方式：
-                #   duration = 拖动多快（IPC 忽略）
-                #   settle   = 拖到终点后继续按住多久（IPC/u2 有效）← 5 秒在这里
-                self.swipe(*WALK_FROM, *WALK_TO,
-                           duration=WALK_DURATION, settle_time=WALK_SETTLE,
-                           after_sleep=WALK_AFTER)
-            except Exception as e:
-                self.log_warning(f"第 {i} 次拖动出错: {e}")
+            t0 = time.time()
+            if not self.hold_at(WALK_HOLD_REL, WALK_HOLD):
                 return False
+            spent = time.time() - t0
+            self.log_info(f"第 {i} 次按住结束，实际耗时 {spent:.1f}s")
+            self.sleep(WALK_AFTER)
             if self._has_wait_text():
-                self.log_info(f"第 {i} 次拖动后看到「等待时间/预计时间」，停")
+                self.log_info(f"第 {i} 次按住后看到「等待时间/预计时间」，停")
                 return True
+            # 没看到提示，说明还没走到；继续按住
         return False
 
     def wait_until_started(self):
