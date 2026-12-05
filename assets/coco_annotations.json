@@ -299,6 +299,12 @@
             "file_name": "images/0.png",
             "width": 1600,
             "height": 900
+        },
+        {
+            "id": 56,
+            "file_name": "images/1.png",
+            "width": 1600,
+            "height": 900
         }
     ],
     "annotations": [
@@ -1653,6 +1659,19 @@
             ],
             "area": 11977,
             "iscrowd": 0
+        },
+        {
+            "id": 105,
+            "image_id": 56,
+            "category_id": 105,
+            "bbox": [
+                941,
+                427,
+                328,
+                127
+            ],
+            "area": 41656,
+            "iscrowd": 0
         }
     ],
     "categories": [
@@ -2174,6 +2193,11 @@
         {
             "id": 104,
             "name": "qifu_cy_free",
+            "supercategory": ""
+        },
+        {
+            "id": 105,
+            "name": "renwu_finish",
             "supercategory": ""
         }
     ]

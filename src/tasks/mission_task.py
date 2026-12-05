@@ -40,6 +40,8 @@ MISSION_NONE = 'mission_none'      # 领奖完成后出现的标记（= 可以�
 
 # 超影服务：接完一轮后点这个按钮可以刷新任务列表，继续接。
 RENWU_CY_FREE = 'renwu_cy_free'
+# 「今天的任务已完成」标记 —— 看到它就不必再接了，直接退出。
+RENWU_FINISH = 'renwu_finish'
 CY_FREE_WAIT = 1.0        # 点完等 1 秒（用户指定，等列表刷新）
 CY_FREE_MAX_ROUNDS = 10   # 最多刷新几轮，防止死循环
 CY_FREE_TIMEOUT = 5       # 找/点它的超时
@@ -93,6 +95,15 @@ class MissionTask(GuideNavTask):
             else:
                 self.log_info(f"第 {attempt}/{ACCEPT_ATTEMPTS} 次进入")
                 self.collect_rewards()
+
+                # 今天任务已完成的标记 -> 不接了，直接走退出流程
+                if self.find_one(RENWU_FINISH, threshold=0.8):
+                    self.log_info(f"检测到 {RENWU_FINISH}（今天的任务已完成），"
+                                  f"直接退出")
+                    self.exit_mission_hall()
+                    self.log_info("任务集会所任务结束")
+                    return
+
                 accepted, ok = self.accept_missions()
 
                 # ===== 超影服务：接完一轮后再点 renwu_cy_free 刷新任务列表 =====
@@ -112,6 +123,10 @@ class MissionTask(GuideNavTask):
                             self.log_warning(f"[超影] 没点到 {RENWU_CY_FREE}，刷新结束")
                             break
                         self.sleep(CY_FREE_WAIT)
+                        if self.find_one(RENWU_FINISH, threshold=0.8):
+                            self.log_info(f"[超影] 检测到 {RENWU_FINISH}"
+                                          f"（任务已完成），停止刷新")
+                            break
                         cy_accepted, cy_ok = self.accept_missions()
                         accepted += cy_accepted
                         self.log_info(f"[超影] 第 {cy_round} 轮又接取 {cy_accepted} 个"
