@@ -35,7 +35,7 @@ WALK_FROM = (0.170, 0.762)      # 起点
 WALK_TO = (0.266, 0.762)        # 终点（拖到这里后按住）
 WALK_HOLD = 5.0            # 每次按住多少秒（用户指定 5 秒）
 WALK_DURATION = 0.5             # 拖动本身多快（照抄忍道指引）
-WALK_AFTER = 0.3           # 松开后等多久再去查 OCR
+WALK_AFTER = 1.0           # 松手后等多久（和走动测试一致，已验证可用）
 WALK_MAX = 40              # 最多按几次，防死循环
 WALK_CHECK_TIMEOUT = 0.3   # 每次松开后查 OCR 的超时
 
