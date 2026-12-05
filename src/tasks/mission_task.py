@@ -1,4 +1,5 @@
 from src.tasks.guide_nav import GuideNavTask
+from src.tasks.super_shadow import has_super_shadow
 from src.tasks.super_shadow import add_super_shadow_config
 
 # 进入方式：走「指南」列表（原来是在主页面找 main_mission，
@@ -36,6 +37,12 @@ ACCEPT_RETURN_WAIT = 0.8   # 确认消失后再等这么久，让它走完切屏
 #    别的界面，后面的接取逻辑全乱。现在检测到没变化直接收手。
 # ---------------------------------------------------------------------------
 MISSION_NONE = 'mission_none'      # 领奖完成后出现的标记（= 可以开始接取了）
+
+# 超影服务：接完一轮后点这个按钮可以刷新任务列表，继续接。
+RENWU_CY_FREE = 'renwu_cy_free'
+CY_FREE_WAIT = 1.0        # 点完等 1 秒（用户指定，等列表刷新）
+CY_FREE_MAX_ROUNDS = 10   # 最多刷新几轮，防止死循环
+CY_FREE_TIMEOUT = 5       # 找/点它的超时
 CLOSE_REL = (0.952, 0.051)         # 物品展示界面右上角的关闭位置（用户实测）
 MAX_COLLECT_LOOP = 20              # 领奖循环上限
 COLLECT_CLICK_WAIT = 0.6           # 点「可领取」后等多久再判断画面变化
@@ -87,6 +94,34 @@ class MissionTask(GuideNavTask):
                 self.log_info(f"第 {attempt}/{ACCEPT_ATTEMPTS} 次进入")
                 self.collect_rewards()
                 accepted, ok = self.accept_missions()
+
+                # ===== 超影服务：接完一轮后再点 renwu_cy_free 刷新任务列表 =====
+                # 用户指定：点它 -> 等 1 秒（列表刷新）-> 继续按原有流程接取
+                # -> 再接完就看还有没有 renwu_cy_free -> 有就再来一轮 -> 没有就退出
+                if has_super_shadow(self):
+                    for cy_round in range(1, CY_FREE_MAX_ROUNDS + 1):
+                        if self.should_stop('任务集会所'):
+                            break
+                        if not self.find_one(RENWU_CY_FREE, threshold=0.8):
+                            self.log_info(f"[超影] 没有 {RENWU_CY_FREE} 了，刷新结束")
+                            break
+                        self.log_info(f"[超影] 第 {cy_round} 轮：点 {RENWU_CY_FREE} "
+                                      f"刷新任务列表")
+                        if not self.safe_click_feature(RENWU_CY_FREE, threshold=0.8,
+                                                       time_out=CY_FREE_TIMEOUT):
+                            self.log_warning(f"[超影] 没点到 {RENWU_CY_FREE}，刷新结束")
+                            break
+                        self.sleep(CY_FREE_WAIT)
+                        cy_accepted, cy_ok = self.accept_missions()
+                        accepted += cy_accepted
+                        self.log_info(f"[超影] 第 {cy_round} 轮又接取 {cy_accepted} 个"
+                                      f"（累计 {accepted}）")
+                        if not cy_ok:
+                            self.log_warning(f"[超影] 第 {cy_round} 轮接取没走完，停止刷新")
+                            break
+                    else:
+                        self.log_warning(f"[超影] 刷新达到上限 {CY_FREE_MAX_ROUNDS} 轮")
+
                 self.exit_mission_hall()
 
                 if accepted:
