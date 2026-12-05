@@ -281,6 +281,12 @@
             "file_name": "images/1.png",
             "width": 1600,
             "height": 900
+        },
+        {
+            "id": 53,
+            "file_name": "images/2.png",
+            "width": 1600,
+            "height": 900
         }
     ],
     "annotations": [
@@ -1596,6 +1602,19 @@
             ],
             "area": 6536,
             "iscrowd": 0
+        },
+        {
+            "id": 102,
+            "image_id": 53,
+            "category_id": 102,
+            "bbox": [
+                670,
+                554,
+                251,
+                62
+            ],
+            "area": 15562,
+            "iscrowd": 0
         }
     ],
     "categories": [
@@ -2102,6 +2121,11 @@
         {
             "id": 101,
             "name": "fengrao_cy_onekey",
+            "supercategory": ""
+        },
+        {
+            "id": 102,
+            "name": "fengrao_onekey",
             "supercategory": ""
         }
     ]

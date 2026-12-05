@@ -1,5 +1,6 @@
 from src.tasks.page_nav import MAIN_PAGE_FEATURE
-from src.tasks.super_shadow import add_super_shadow_config
+from src.tasks.super_shadow import (add_super_shadow_config,
+                                         has_super_shadow)
 """丰饶之间（经验副本）自动化。
 
 流程（和最初的设计保持一致）：
@@ -30,6 +31,12 @@ GUIDE_ITEM = 'guide_coinorign'
 GUIDE_TEXT = '丰饶之间'   # 指南列表里条目的文字（OCR 识别）
 REWARD_ITEM_TEXT = '丰饶'   # 走「奖励」时在每日任务里识别的文字
 GUIDE_GO = 'guide_coinorigngo'
+
+# 超影服务：一键扫荡。点这两个按钮就能跳过「挑战」和整场战斗。
+FENGRAO_CY_ONEKEY = 'fengrao_cy_onekey'   # 超影一键（入口）
+FENGRAO_ONEKEY = 'fengrao_onekey'         # 一键扫荡（确认）
+SUPER_SHADOW_CLICK_WAIT = 1.0   # 两次点击之间等 1 秒（用户指定）
+SUPER_SHADOW_TIMEOUT = 10       # 找按钮最多等多久
 
 # 结算判据：识别到 coinorign_jingyan（结算界面上的「经验」元素）就认为这局打完了。
 # 之后**不断点击它**推进结算，再点 popu_cancel 退回主页面。
@@ -73,6 +80,33 @@ class CoinOrginTask(CombatTask):
             self.log_error("没能通过指南进入丰饶之间，任务终止")
             return
         self.sleep(1.5)
+
+        # ===== 超影服务：一键扫荡 =====
+        # 一（进入）和四（结算退出）不变，中间跳过「挑战」和整场战斗。
+        if has_super_shadow(self):
+            self.log_info("[超影] 走一键扫荡：跳过挑战与战斗")
+            if not self.safe_click_feature(FENGRAO_CY_ONEKEY, threshold=0.8,
+                                           time_out=SUPER_SHADOW_TIMEOUT):
+                self.log_error(f"[超影] 没找到 {FENGRAO_CY_ONEKEY}，"
+                               f"退回完整流程不可靠，任务终止")
+                if not self.retreat_to_main():
+                    self.log_warning("未能回到主界面")
+                return
+            self.log_info(f"[超影] 已点击 {FENGRAO_CY_ONEKEY}")
+            self.sleep(SUPER_SHADOW_CLICK_WAIT)
+
+            if not self.safe_click_feature(FENGRAO_ONEKEY, threshold=0.8,
+                                           time_out=SUPER_SHADOW_TIMEOUT):
+                self.log_error(f"[超影] 没找到 {FENGRAO_ONEKEY}，任务终止")
+                if not self.retreat_to_main():
+                    self.log_warning("未能回到主界面")
+                return
+            self.log_info(f"[超影] 已点击 {FENGRAO_ONEKEY}，扫荡完成")
+
+            # 四（结算与退出）保持原样
+            self.return_to_main()
+            self.log_info("丰饶之间任务结束（超影一键扫荡）")
+            return
 
         # 2. 轮询检测"挑战"，最多等 10 秒
         if not self.wait_for_ocr("挑战", time_out=10):
