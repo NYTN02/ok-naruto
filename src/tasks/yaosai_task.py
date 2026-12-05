@@ -31,7 +31,10 @@ NOT_IN_YAOSAI_MSG = '请在要塞里启动任务！'
 # 向右走
 WALK_FROM = (0.170, 0.762)
 WALK_TO = (0.266, 0.762)
-WALK_DURATION = 1.2          # 单次拖动时长（越大越接近"按住不放"）
+WALK_DURATION = 5.0          # 单次拖动时长：整段 5 秒都保持按住（用户指定）
+# ⚠️ MuMu 原生 IPC 的 swipe 会忽略 duration（只有 settle_time 生效），
+#    那种通道下人物可能是"瞬移"而不是走过去；
+#    要真的慢慢走 5 秒，需要走 ADB 通道。
 WALK_SETTLE = 0.0
 WALK_MAX = 40                # 最多拖几次，防死循环
 WALK_CHECK_TIMEOUT = 0.3     # 每次拖完查 OCR 的超时
