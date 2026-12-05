@@ -1,6 +1,7 @@
 import re
 
 from src.tasks.guide_nav import DAILY_TASK_PATTERN, GuideNavTask
+from src.tasks.super_shadow import add_super_shadow_config
 
 # 点击 team_coinpray（祈福）时的尝试次数与间隔。
 # 这个按钮点下去之后界面会卡一下/有动画，一次不一定点得中，
@@ -42,6 +43,7 @@ class TeamPrayTask(GuideNavTask):
         super().__init__(*args, **kwargs)
         self.name = "组织祈福"
         self.description = "自动进行组织祈福并领取奖励"  # 可选
+        add_super_shadow_config(self)
 
     def run(self):
         self.log_info("开始组织祈福...")

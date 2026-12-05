@@ -1,4 +1,5 @@
 from src.tasks.guide_nav import GuideNavTask
+from src.tasks.super_shadow import add_super_shadow_config
 
 # 进入方式：走「指南」列表（原来是在主页面找 main_mission，
 # 但每个玩家主页背景不同、经常匹配不到；指南列表位置固定得多）
@@ -55,6 +56,7 @@ class MissionTask(GuideNavTask):
         self.name = "任务集会所"
         self.description = "自动领取奖励和接取任务"  # 可选
         self.add_entry_mode_config(REWARD_ITEM_TEXT)
+        add_super_shadow_config(self)
 
         self._last_round_had_attempt = False
 

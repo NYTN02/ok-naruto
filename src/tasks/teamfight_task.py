@@ -1,4 +1,5 @@
 from src.tasks.guide_nav import GuideNavTask
+from src.tasks.super_shadow import add_super_shadow_config
 import re
 import time
 
@@ -36,6 +37,7 @@ class TeamFightTask(GuideNavTask):
         self.name = "小队突袭"
         self.description = "自动进行小队突袭并领取贡献"  # 可选
         self.add_entry_mode_config(REWARD_ITEM_TEXT)
+        add_super_shadow_config(self)
 
 
     def run(self):

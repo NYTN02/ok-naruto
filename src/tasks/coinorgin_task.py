@@ -1,4 +1,5 @@
 from src.tasks.page_nav import MAIN_PAGE_FEATURE
+from src.tasks.super_shadow import add_super_shadow_config
 """丰饶之间（经验副本）自动化。
 
 流程（和最初的设计保持一致）：
@@ -59,6 +60,7 @@ class CoinOrginTask(CombatTask):
         self.name = "丰饶之间"
         self.description = "自动刷丰饶之间经验副本"
         self.add_entry_mode_config(REWARD_ITEM_TEXT)
+        add_super_shadow_config(self)
 
 
     def run(self):

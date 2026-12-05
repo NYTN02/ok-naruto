@@ -17,6 +17,8 @@ import time
 from qfluentwidgets import FluentIcon
 
 from src.tasks.back_to_main_task import BackToMainTask  # noqa: F401  (注册顺序参考)
+from src.tasks.super_shadow import (SUPER_SHADOW_KEY, SUPER_SHADOW_NO,
+                                       add_super_shadow_config)
 from src.tasks.coin_task import CoinTask
 from src.tasks.coinorgin_task import CoinOrginTask
 from src.tasks.friend_task import FriendTask
@@ -99,6 +101,7 @@ class DailyTask(PageNavTask):
         self.description = ("按顺序自动完成全部日常任务。"
                             "前提：MuMu 模拟器、16:9 分辨率、游戏内默认按键布局，"
                             "并从游戏主页面运行（先关掉活动弹窗）。")
+        add_super_shadow_config(self)
         self.icon = FluentIcon.SYNC
         # 首次运行时弹窗提示使用前提，确认后才开跑
         self.add_first_run_alert(FIRST_RUN_ALERT)
@@ -243,6 +246,10 @@ class DailyTask(PageNavTask):
         if callable(supports) and supports():
             task.config[ENTRY_MODE_KEY] = self.config.get(ENTRY_MODE_KEY,
                                                           ENTRY_MODE_GUIDE)
+            # 「是否有超影服务」同理：只有登记了该选项的任务才下发
+            if SUPER_SHADOW_KEY in getattr(task, "config_type", {}):
+                task.config[SUPER_SHADOW_KEY] = self.config.get(
+                    SUPER_SHADOW_KEY, SUPER_SHADOW_NO)
         try:
             task.run()
             return True

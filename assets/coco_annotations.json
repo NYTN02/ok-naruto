@@ -275,6 +275,12 @@
             "file_name": "images/2.png",
             "width": 1600,
             "height": 900
+        },
+        {
+            "id": 52,
+            "file_name": "images/1.png",
+            "width": 1600,
+            "height": 900
         }
     ],
     "annotations": [
@@ -1577,6 +1583,19 @@
             ],
             "area": 13510,
             "iscrowd": 0
+        },
+        {
+            "id": 101,
+            "image_id": 52,
+            "category_id": 101,
+            "bbox": [
+                854,
+                782,
+                152,
+                43
+            ],
+            "area": 6536,
+            "iscrowd": 0
         }
     ],
     "categories": [
@@ -2078,6 +2097,11 @@
         {
             "id": 100,
             "name": "rendaochenghao_confirm",
+            "supercategory": ""
+        },
+        {
+            "id": 101,
+            "name": "fengrao_cy_onekey",
             "supercategory": ""
         }
     ]
