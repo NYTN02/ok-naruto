@@ -1,3 +1,4 @@
+from src.tasks.super_shadow import has_super_shadow
 from src.tasks.guide_nav import GuideNavTask
 from src.tasks.super_shadow import add_super_shadow_config
 import re
@@ -11,6 +12,14 @@ GUIDE_GO = 'guide_teamfightgo'
 
 # 战斗结算：检测到 teamfight_win 就不断点击它推进结算，直到它消失
 TEAMFIGHT_WIN = 'teamfight_win'
+
+# 超影服务：一键把剩下的次数打完
+XIAODUI_ONEKEY = 'xiaodui_onekey'
+XIAODUI_ONEKEY_TISHI = 'xiaodui_onekey_tishi'
+XIAODUI_ONEKEY_GOING = 'xiaodui_onekey_going'
+ONEKEY_WAIT = 1.0        # 点击之间的等待（用户指定 1 秒）
+ONEKEY_TIMEOUT = 5       # 找/点按钮的超时
+EXIT_MAX_ROUNDS = 20     # 点 popu_cancel 最多几次
 TEAMFIGHT_WIN_INTERVAL = 1.0    # 两次点击之间的间隔
 
 # 最多打几场（用户流程里是两场：打完一场后如果次数还有余、且还能看到队伍助力，
@@ -122,6 +131,46 @@ class TeamFightTask(GuideNavTask):
             if round_idx >= MAX_ROUNDS - 1:
                 self.log_info(f"已打满 {MAX_ROUNDS} 场，任务结束")
                 self.cleanup_exit()
+                return
+
+            # ===== 超影服务：一键打完剩下的次数，然后退出 =====
+            if has_super_shadow(self):
+                self.log_info("[超影] 次数还有余，走一键流程")
+                if not self.wait_click(XIAODUI_ONEKEY, threshold=0.8,
+                                       time_out=ONEKEY_TIMEOUT):
+                    self.log_error(f"[超影] 没找到 {XIAODUI_ONEKEY}，退出")
+                    self.cleanup_exit()
+                    return
+                self.log_info(f"[超影] 已点击 {XIAODUI_ONEKEY}")
+                self.sleep(ONEKEY_WAIT)
+
+                has_tishi = self.find_one(XIAODUI_ONEKEY_TISHI, threshold=0.8)
+                has_going = self.find_one(XIAODUI_ONEKEY_GOING, threshold=0.8)
+                if has_tishi and has_going:
+                    self.log_info(f"[超影] 看到提示和一键按钮，点 {XIAODUI_ONEKEY_GOING}")
+                    if self.wait_click(XIAODUI_ONEKEY_GOING, threshold=0.8,
+                                       time_out=ONEKEY_TIMEOUT):
+                        self.sleep(ONEKEY_WAIT)
+                    else:
+                        self.log_warning(f"[超影] 没点到 {XIAODUI_ONEKEY_GOING}")
+                else:
+                    self.log_warning(f"[超影] 没同时看到 {XIAODUI_ONEKEY_TISHI} 和 "
+                                     f"{XIAODUI_ONEKEY_GOING}"
+                                     f"（tishi={bool(has_tishi)} going={bool(has_going)}）")
+
+                # 持续点 popu_cancel 直到回到主页面
+                for i in range(1, EXIT_MAX_ROUNDS + 1):
+                    if self.is_main_page():
+                        self.log_info(f"[超影] 第 {i} 次检查：已回到主页面")
+                        break
+                    self.log_info(f"[超影] 第 {i}/{EXIT_MAX_ROUNDS} 次点 popu_cancel 退出")
+                    if not self.wait_click('popu_cancel', threshold=0.8, time_out=3):
+                        self.log_warning("[超影] 没找到 popu_cancel")
+                    self.sleep(1.0)
+                else:
+                    self.log_warning(f"[超影] 点了 {EXIT_MAX_ROUNDS} 次仍不在主页面")
+
+                self.log_info("小队突袭任务结束（超影一键）")
                 return
 
             # 还能再来一场：点队伍助力，再做步骤 5~6

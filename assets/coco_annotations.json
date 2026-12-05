@@ -323,6 +323,18 @@
             "file_name": "images/5.png",
             "width": 1600,
             "height": 900
+        },
+        {
+            "id": 62,
+            "file_name": "images/8.png",
+            "width": 1600,
+            "height": 900
+        },
+        {
+            "id": 63,
+            "file_name": "images/6.png",
+            "width": 1600,
+            "height": 900
         }
     ],
     "annotations": [
@@ -1729,6 +1741,45 @@
             ],
             "area": 35412,
             "iscrowd": 0
+        },
+        {
+            "id": 109,
+            "image_id": 62,
+            "category_id": 109,
+            "bbox": [
+                1404,
+                694,
+                87,
+                167
+            ],
+            "area": 14529,
+            "iscrowd": 0
+        },
+        {
+            "id": 110,
+            "image_id": 63,
+            "category_id": 110,
+            "bbox": [
+                616,
+                351,
+                377,
+                107
+            ],
+            "area": 40339,
+            "iscrowd": 0
+        },
+        {
+            "id": 111,
+            "image_id": 63,
+            "category_id": 111,
+            "bbox": [
+                577,
+                488,
+                161,
+                53
+            ],
+            "area": 8533,
+            "iscrowd": 0
         }
     ],
     "categories": [
@@ -2270,6 +2321,21 @@
         {
             "id": 108,
             "name": "yaosai_lose",
+            "supercategory": ""
+        },
+        {
+            "id": 109,
+            "name": "xiaodui_onekey",
+            "supercategory": ""
+        },
+        {
+            "id": 110,
+            "name": "xiaodui_onekey_tishi",
+            "supercategory": ""
+        },
+        {
+            "id": 111,
+            "name": "xiaodui_onekey_going",
             "supercategory": ""
         }
     ]
