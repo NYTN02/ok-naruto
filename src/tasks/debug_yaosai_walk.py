@@ -3,6 +3,7 @@
 只做一件事：在 ``rel(0.266, 0.762)`` 按住 N 秒，看人物有没有往右走、
 以及 OCR 能不能认到「等待时间」/「预计时间」。
 用来单独排查"按住没生效 / 人没走 / 提示认不到"，不必跑整套自动要塞。
+**不要求当前在要塞里**，在任意界面跑都能测按住与走动。
 """
 
 import re
@@ -82,12 +83,7 @@ class DebugYaosaiWalkTask(PageNavTask):
     # ---------------- 主流程 ----------------
 
     def run(self):
-        self.log_info("开始要塞走动测试...")
-
-        if not self.find_one(YAOSAI_MAIN, threshold=0.8):
-            self.log_error(NOT_IN_YAOSAI_MSG)
-            return
-        self.log_info(f"已在要塞里（看到 {YAOSAI_MAIN}）")
+        self.log_info("开始要塞走动测试（不检查是否在要塞里）")
 
         try:
             seconds = int(self.config.get('按住秒数', 5))
