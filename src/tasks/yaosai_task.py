@@ -28,16 +28,14 @@ YAOSAI_WIN = 'yaosai_win'
 YAOSAI_LOSE = 'yaosai_lose'
 NOT_IN_YAOSAI_MSG = '请在要塞里启动任务！'
 
-# 向右走
+# 向右走（做法参考 guide_nav.gesture：靠 settle_time 保持"按住"）
 WALK_FROM = (0.170, 0.762)
 WALK_TO = (0.266, 0.762)
-WALK_DURATION = 5.0          # 单次拖动时长：整段 5 秒都保持按住（用户指定）
-# ⚠️ MuMu 原生 IPC 的 swipe 会忽略 duration（只有 settle_time 生效），
-#    那种通道下人物可能是"瞬移"而不是走过去；
-#    要真的慢慢走 5 秒，需要走 ADB 通道。
-WALK_SETTLE = 0.0
+WALK_DURATION = 0.5          # 拖动本身多快（IPC 上被忽略，纯 ADB 上生效）
+WALK_SETTLE = 5.0            # ★ 拖到右边后**继续按住 5 秒** = 人物持续向右走（用户指定）
+WALK_AFTER = 0.3             # 松手后等多久再去查 OCR
 WALK_MAX = 40                # 最多拖几次，防死循环
-WALK_CHECK_TIMEOUT = 0.3     # 每次拖完查 OCR 的超时
+WALK_CHECK_TIMEOUT = 0.3     # 每次松手后查 OCR 的超时
 
 # 「等待时间 / 预计时间」
 WAIT_PATTERNS = (re.compile('等待时间'), re.compile('预计时间'))
@@ -133,13 +131,18 @@ class YaoSaiTask(CombatTask):
 
     def walk_until_waiting(self):
         """向右走，直到出现「等待时间」/「预计时间」。"""
-        self.log_info(f"向右走：{WALK_FROM} -> {WALK_TO}，每次 {WALK_DURATION}s")
+        self.log_info(f"向右走：{WALK_FROM} -> {WALK_TO}，"
+                      f"拖到位后按住 {WALK_SETTLE}s（人物持续走）")
         for i in range(1, WALK_MAX + 1):
             if self.should_stop('自动要塞'):
                 return False
             try:
+                # 和 guide_nav.gesture 一样的传参方式：
+                #   duration = 拖动多快（IPC 忽略）
+                #   settle   = 拖到终点后继续按住多久（IPC/u2 有效）← 5 秒在这里
                 self.swipe(*WALK_FROM, *WALK_TO,
-                           duration=WALK_DURATION, settle_time=WALK_SETTLE)
+                           duration=WALK_DURATION, settle_time=WALK_SETTLE,
+                           after_sleep=WALK_AFTER)
             except Exception as e:
                 self.log_warning(f"第 {i} 次拖动出错: {e}")
                 return False
