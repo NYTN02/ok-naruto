@@ -335,6 +335,24 @@
             "file_name": "images/6.png",
             "width": 1600,
             "height": 900
+        },
+        {
+            "id": 64,
+            "file_name": "images/9.png",
+            "width": 1600,
+            "height": 900
+        },
+        {
+            "id": 65,
+            "file_name": "images/2.png",
+            "width": 1600,
+            "height": 900
+        },
+        {
+            "id": 66,
+            "file_name": "images/7.png",
+            "width": 1600,
+            "height": 900
         }
     ],
     "annotations": [
@@ -1780,6 +1798,58 @@
             ],
             "area": 8533,
             "iscrowd": 0
+        },
+        {
+            "id": 112,
+            "image_id": 64,
+            "category_id": 112,
+            "bbox": [
+                1402,
+                677,
+                82,
+                156
+            ],
+            "area": 12792,
+            "iscrowd": 0
+        },
+        {
+            "id": 113,
+            "image_id": 65,
+            "category_id": 113,
+            "bbox": [
+                1038,
+                659,
+                101,
+                54
+            ],
+            "area": 5454,
+            "iscrowd": 0
+        },
+        {
+            "id": 114,
+            "image_id": 64,
+            "category_id": 114,
+            "bbox": [
+                1097,
+                786,
+                48,
+                56
+            ],
+            "area": 2688,
+            "iscrowd": 0
+        },
+        {
+            "id": 115,
+            "image_id": 66,
+            "category_id": 115,
+            "bbox": [
+                726,
+                539,
+                149,
+                55
+            ],
+            "area": 8195,
+            "iscrowd": 0
         }
     ],
     "categories": [
@@ -2336,6 +2406,26 @@
         {
             "id": 111,
             "name": "xiaodui_onekey_going",
+            "supercategory": ""
+        },
+        {
+            "id": 112,
+            "name": "shengcun_go",
+            "supercategory": ""
+        },
+        {
+            "id": 113,
+            "name": "shengcun_confirm",
+            "supercategory": ""
+        },
+        {
+            "id": 114,
+            "name": "shengcun_reset",
+            "supercategory": ""
+        },
+        {
+            "id": 115,
+            "name": "shengcun_queding",
             "supercategory": ""
         }
     ]
