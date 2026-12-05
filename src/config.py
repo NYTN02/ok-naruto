@@ -204,6 +204,7 @@ config = {
         ["src.tasks.friend_task", "FriendTask"],            # 好友体力赠送与收取
         ["src.tasks.ranklist_task", "RankListTask"],        # 排行榜点赞
         ["src.tasks.team_praytask", "TeamPrayTask"],        # 组织祈福
+        ["src.tasks.yaosai_task", "YaoSaiTask"],            # 自动要塞
         ["src.tasks.teamfight_task", "TeamFightTask"],      # 小队突袭
         ["src.tasks.noodle_task", "NoodleTask"],            # 领取一乐拉面
         ["src.tasks.jingying_task", "JingYingTask"],        # 精英副本

@@ -305,6 +305,24 @@
             "file_name": "images/1.png",
             "width": 1600,
             "height": 900
+        },
+        {
+            "id": 57,
+            "file_name": "images/7.png",
+            "width": 1600,
+            "height": 900
+        },
+        {
+            "id": 60,
+            "file_name": "images/3.png",
+            "width": 1600,
+            "height": 900
+        },
+        {
+            "id": 61,
+            "file_name": "images/5.png",
+            "width": 1600,
+            "height": 900
         }
     ],
     "annotations": [
@@ -1672,6 +1690,45 @@
             ],
             "area": 41656,
             "iscrowd": 0
+        },
+        {
+            "id": 106,
+            "image_id": 57,
+            "category_id": 106,
+            "bbox": [
+                1427,
+                754,
+                82,
+                110
+            ],
+            "area": 9020,
+            "iscrowd": 0
+        },
+        {
+            "id": 107,
+            "image_id": 60,
+            "category_id": 107,
+            "bbox": [
+                671,
+                458,
+                266,
+                192
+            ],
+            "area": 51072,
+            "iscrowd": 0
+        },
+        {
+            "id": 108,
+            "image_id": 61,
+            "category_id": 108,
+            "bbox": [
+                698,
+                479,
+                227,
+                156
+            ],
+            "area": 35412,
+            "iscrowd": 0
         }
     ],
     "categories": [
@@ -2198,6 +2255,21 @@
         {
             "id": 105,
             "name": "renwu_finish",
+            "supercategory": ""
+        },
+        {
+            "id": 106,
+            "name": "yaosai_main",
+            "supercategory": ""
+        },
+        {
+            "id": 107,
+            "name": "yaosai_win",
+            "supercategory": ""
+        },
+        {
+            "id": 108,
+            "name": "yaosai_lose",
             "supercategory": ""
         }
     ]
