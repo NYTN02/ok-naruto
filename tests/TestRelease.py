@@ -2360,5 +2360,35 @@ class TestNoStrayUnaryPlus(unittest.TestCase):
         self.assertEqual([], bad, '出现独立的 unary plus 字符串：\n' + '\n'.join(bad))
 
 
+class TestSafeClickFeatureOnlyInShare(unittest.TestCase):
+    """safe_click_feature 只在 share_task 里定义，别的任务不许用。
+
+    它不是基类方法。2026-12-05 的任务集会所就是调用它崩的：
+        AttributeError: 'MissionTask' object has no attribute 'safe_click_feature'
+    丰饶之间也犯了同样的错（同一批改动里）。
+    """
+
+    def test_safe_click_feature_only_where_defined(self):
+        """用了 self.safe_click_feature 的模块，必须自己定义它。
+
+        它**不是**基类方法 —— 每个任务各自实现了一份（gacha / jingying /
+        noodle / qiandao / reward / share / teamfight / coinorgin 都有）。
+        mission_task 没有却用了，于是任务集会所崩在
+        AttributeError: 'MissionTask' object has no attribute 'safe_click_feature'。
+        """
+        bad = []
+        for path in sorted(pathlib.Path('src/tasks').glob('*.py')):
+            with open(path, encoding='utf-8') as f:
+                src = f.read()
+            if 'self.safe_click_feature' not in src:
+                continue
+            if 'def safe_click_feature' in src:
+                continue
+            bad.append(path.name)
+        self.assertEqual([], bad,
+                         '这些模块用了 safe_click_feature 却没自己定义：\n'
+                         + '\n'.join(bad))
+
+
 if __name__ == '__main__':
     unittest.main()

@@ -107,8 +107,8 @@ class MissionTask(GuideNavTask):
                             break
                         self.log_info(f"[超影] 第 {cy_round} 轮：点 {RENWU_CY_FREE} "
                                       f"刷新任务列表")
-                        if not self.safe_click_feature(RENWU_CY_FREE, threshold=0.8,
-                                                       time_out=CY_FREE_TIMEOUT):
+                        if not self.wait_click(RENWU_CY_FREE, threshold=0.8,
+                                               time_out=CY_FREE_TIMEOUT):
                             self.log_warning(f"[超影] 没点到 {RENWU_CY_FREE}，刷新结束")
                             break
                         self.sleep(CY_FREE_WAIT)
