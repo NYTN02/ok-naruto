@@ -128,17 +128,30 @@ class MissionTask(GuideNavTask):
                     self.log_info(f"成功接取 {accepted} 个任务")
                     self.log_info("任务集会所任务结束")
                     return
+
                 if not ok:
-                    self.log_warning(f"第 {attempt} 次没有接取到任务")
+                    # 真正的异常：点了「接取」却没走到「出发」
+                    self.log_warning(f"第 {attempt} 次接取没走完（点了接取却没到出发）")
+                elif not self.find_one(RENWU_CY_FREE, threshold=0.8):
+                    # 既没有「接取」，也没有可刷新的 renwu_cy_free
+                    # -> 今天确实没任务可做，正常结束并退出（不重试、不报错）
+                    self.log_info("既没有可接取的任务，也没有可刷新的按钮，"
+                                  "任务集会所直接结束")
+                    self.log_info("任务集会所任务结束")
+                    return
                 else:
-                    self.log_warning(f"第 {attempt} 次没有可接取的任务")
+                    # 有 renwu_cy_free 却没接取——超影循环已经处理过，
+                    # 走到这里说明刷新之后仍然没有，按正常结束处理
+                    self.log_info("刷新后仍没有可接取的任务，任务集会所结束")
+                    self.log_info("任务集会所任务结束")
+                    return
 
             if attempt < ACCEPT_ATTEMPTS:
                 self.log_warning(f"回主页面后重新进入再试（{attempt}/{ACCEPT_ATTEMPTS}）")
                 self.back_to_main(max_rounds=15, interval=0.8)
                 self.sleep(1.0)
 
-        self.log_error(f"连续 {ACCEPT_ATTEMPTS} 次都没接取到任务，判定为异常，跳过任务集会所")
+        self.log_error(f"连续 {ACCEPT_ATTEMPTS} 次接取都没走完，判定为异常，跳过任务集会所")
         self.back_to_main(max_rounds=15, interval=0.8, log=False)
 
     def collect_rewards(self, max_loops=MAX_COLLECT_LOOP):
