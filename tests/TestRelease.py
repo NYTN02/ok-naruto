@@ -2390,5 +2390,37 @@ class TestSafeClickFeatureOnlyInShare(unittest.TestCase):
                          + '\n'.join(bad))
 
 
+class TestConfigTypesAreValid(unittest.TestCase):
+    """config_type 里声明的 type 必须是 ok-script 认得的类型。
+
+    合法值: drop_down / multi_selection / global / text_edit /
+            line_edit / file_selector / button
+    数字/布尔/字符串不用写 type，交给默认值自动推断。
+
+    2026-12-05 我写了 {'type': 'int'}，程序启动时直接崩：
+        Exception: Unknown config type
+    （MainWindow -> OneTimeTaskTab -> ConfigCard -> config_widget）
+    整程序打不开，比任务跑不起来严重得多。
+    """
+
+    VALID = {'drop_down', 'multi_selection', 'global', 'text_edit',
+             'line_edit', 'file_selector', 'button'}
+
+    def test_all_declared_types_are_known(self):
+        import re
+        bad = []
+        for path in sorted(pathlib.Path('src/tasks').glob('*.py')):
+            with open(path, encoding='utf-8') as f:
+                src = f.read()
+            for m in re.finditer(r"'type'\s*:\s*'([a-z_]+)'", src):
+                t = m.group(1)
+                if t not in self.VALID:
+                    line = src[:m.start()].count('\n') + 1
+                    bad.append(f'{path.name}:{line} type={t!r}')
+        self.assertEqual([], bad,
+                         '这些 config_type 用了 ok-script 不认的类型（会导致启动崩溃）：\n'
+                         + '\n'.join(bad))
+
+
 if __name__ == '__main__':
     unittest.main()

@@ -30,13 +30,13 @@ class DebugYaosaiWalkTask(PageNavTask):
         self.description = "调试用：验证在要塞里按住某点能否让人物走动"
 
         self.default_config['按住秒数'] = 5
-        self.config_type['按住秒数'] = {'type': 'int', 'default': 5}
+        self.config_type['按住秒数'] = {'default': 5}
         self.config_description['按住秒数'] = (
             '每次按住多少秒。想验证"按住是否真的持续"就设 5，'
             '日志会打印实际耗时 —— 明显小于设定值说明按住没生效。')
 
         self.default_config['按住几次'] = 3
-        self.config_type['按住几次'] = {'type': 'int', 'default': 3}
+        self.config_type['按住几次'] = {'default': 3}
         self.config_description['按住几次'] = '连续按住几次（每次之间会查一次 OCR）'
 
     # ---------------- 按住 ----------------
