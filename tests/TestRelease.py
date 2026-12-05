@@ -1098,7 +1098,8 @@ class TestWaitClickSafety(unittest.TestCase):
         self.assertNotIn('click_leftmost_ocr("前往"', run_body,
                          'run() 里还在点旧入口的「前往」')
         self.assertIn('enter_teampray()', run_body)
-        self.assertIn('click_coinpray()', run_body)
+        # 现在 click_coinpray 接受模板名（超影会换成 qifu_cy_free）
+        self.assertIn('self.click_coinpray(', run_body)
 
 
 def pathlib_read(path):

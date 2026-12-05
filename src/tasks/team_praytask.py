@@ -1,13 +1,18 @@
 import re
 
 from src.tasks.guide_nav import DAILY_TASK_PATTERN, GuideNavTask
-from src.tasks.super_shadow import add_super_shadow_config
+from src.tasks.super_shadow import (add_super_shadow_config,
+                                         has_super_shadow)
 
 # 点击 team_coinpray（祈福）时的尝试次数与间隔。
 # 这个按钮点下去之后界面会卡一下/有动画，一次不一定点得中，
 # 所以隔 2 秒重试，最多点 3 次。
 COINPRAY_ATTEMPTS = 3
 COINPRAY_INTERVAL = 2.0
+
+# 超影服务：祈福按钮换成 qifu_cy_free（一三四步不变）
+QIFU_CY_FREE = 'qifu_cy_free'
+COINPRAY_FEATURE = 'team_coinpray'   # 普通情况下的祈福按钮
 
 # ---------------------------------------------------------------------------
 # 进入方式：主页面 main_reward -> 「每日任务」 -> 左右滑动找 reward_teampray
@@ -64,8 +69,12 @@ class TeamPrayTask(GuideNavTask):
         self.sleep(1.5)
 
         # ========== 2. 点击 team_coinpray（最多 3 次，每次间隔 2 秒）==========
-        if not self.click_coinpray():
-            self.log_warning("3 次都没点到 team_coinpray，尝试退出")
+        # 有超影服务时祈福按钮换成 qifu_cy_free（其余步骤不变）
+        coinpray = QIFU_CY_FREE if has_super_shadow(self) else COINPRAY_FEATURE
+        self.log_info(f"使用祈福按钮: {coinpray}"
+                      + ("（超影服务）" if coinpray == QIFU_CY_FREE else ""))
+        if not self.click_coinpray(coinpray):
+            self.log_warning(f"3 次都没点到 {coinpray}，尝试退出")
             self.cleanup_exit()
             return
         self.sleep(1.2)
@@ -134,7 +143,7 @@ class TeamPrayTask(GuideNavTask):
 
     # ================= 祈福按钮 =================
 
-    def click_coinpray(self):
+    def click_coinpray(self, feature=COINPRAY_FEATURE):
         """尝试点击 team_coinpray 最多 ``COINPRAY_ATTEMPTS`` 次，每次间隔 2 秒。
 
         返回 True 表示至少点中了一次。
@@ -142,17 +151,17 @@ class TeamPrayTask(GuideNavTask):
         for attempt in range(1, COINPRAY_ATTEMPTS + 1):
             box = None
             try:
-                box = self.find_one('team_coinpray', threshold=0.8)
+                box = self.find_one(feature, threshold=0.8)
             except Exception as e:
-                self.log_warning(f"第 {attempt} 次查找 team_coinpray 出错: {e}")
+                self.log_warning(f"第 {attempt} 次查找 {feature} 出错: {e}")
 
             if box:
                 self.click_box(box)
-                self.log_info(f"第 {attempt}/{COINPRAY_ATTEMPTS} 次点击 team_coinpray "
+                self.log_info(f"第 {attempt}/{COINPRAY_ATTEMPTS} 次点击 {feature} "
                               f"({box.x}, {box.y})")
                 return True
 
-            self.log_warning(f"第 {attempt}/{COINPRAY_ATTEMPTS} 次没找到 team_coinpray")
+            self.log_warning(f"第 {attempt}/{COINPRAY_ATTEMPTS} 次没找到 {feature}")
             if attempt < COINPRAY_ATTEMPTS:
                 self.sleep(COINPRAY_INTERVAL)
 

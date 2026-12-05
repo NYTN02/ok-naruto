@@ -287,6 +287,18 @@
             "file_name": "images/2.png",
             "width": 1600,
             "height": 900
+        },
+        {
+            "id": 54,
+            "file_name": "images/6.png",
+            "width": 1600,
+            "height": 900
+        },
+        {
+            "id": 55,
+            "file_name": "images/0.png",
+            "width": 1600,
+            "height": 900
         }
     ],
     "annotations": [
@@ -1615,6 +1627,32 @@
             ],
             "area": 15562,
             "iscrowd": 0
+        },
+        {
+            "id": 103,
+            "image_id": 54,
+            "category_id": 103,
+            "bbox": [
+                1384,
+                795,
+                170,
+                49
+            ],
+            "area": 8330,
+            "iscrowd": 0
+        },
+        {
+            "id": 104,
+            "image_id": 55,
+            "category_id": 104,
+            "bbox": [
+                926,
+                683,
+                203,
+                59
+            ],
+            "area": 11977,
+            "iscrowd": 0
         }
     ],
     "categories": [
@@ -2126,6 +2164,16 @@
         {
             "id": 102,
             "name": "fengrao_onekey",
+            "supercategory": ""
+        },
+        {
+            "id": 103,
+            "name": "renwu_cy_free",
+            "supercategory": ""
+        },
+        {
+            "id": 104,
+            "name": "qifu_cy_free",
             "supercategory": ""
         }
     ]
