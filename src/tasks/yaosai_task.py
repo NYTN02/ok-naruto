@@ -110,19 +110,13 @@ class YaoSaiTask(CombatTask):
         x = int(self.width * rel[0])
         y = int(self.height * rel[1])
 
-        inter = getattr(getattr(self, 'executor', None), 'interaction', None)
-        if inter is not None and hasattr(inter, 'click'):
-            try:
-                inter.click(x, y, down_time=seconds)
-                return True
-            except TypeError as e:
-                self.log_warning(f"底层 click 不支持 down_time（{e}），退回 swipe")
-            except Exception as e:
-                self.log_warning(f"底层 click 出错: {e}，退回 swipe")
-
+        # ⚠️ 不能用 interaction.click(down_time=...)：
+        #    实测 ADB 通道会忽略 down_time（实际只按了 0.05s，人物只抖一下）。
+        #    按住必须走 swipe + 长 settle_time —— IPC 的 swipe_nemu 会在终点保持。
+        #    起点终点差 1 像素，只为制造"一次按下"，位移可以忽略。
         try:
             self.swipe(x, y, x + 1, y, duration=0.05,
-                       settle_time=seconds, after_sleep=0.2)
+                       settle_time=seconds, after_sleep=0.1)
             return True
         except Exception as e:
             self.log_warning(f"swipe 按住失败: {e}")
