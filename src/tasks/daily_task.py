@@ -246,10 +246,13 @@ class DailyTask(PageNavTask):
         if callable(supports) and supports():
             task.config[ENTRY_MODE_KEY] = self.config.get(ENTRY_MODE_KEY,
                                                           ENTRY_MODE_GUIDE)
-            # 「是否有超影服务」同理：只有登记了该选项的任务才下发
-            if SUPER_SHADOW_KEY in getattr(task, "config_type", {}):
-                task.config[SUPER_SHADOW_KEY] = self.config.get(
-                    SUPER_SHADOW_KEY, SUPER_SHADOW_NO)
+
+        # 「是否有超影服务」**不能**跟着「进入方式」一起下发：
+        # 组织祈福没有「进入方式」选项（它走每日任务入口，没登记该选项），
+        # 但它是需要超影开关的。所以这里独立判断"任务登记了这个选项没有"。
+        if SUPER_SHADOW_KEY in getattr(task, 'config_type', {}):
+            task.config[SUPER_SHADOW_KEY] = self.config.get(
+                SUPER_SHADOW_KEY, SUPER_SHADOW_NO)
         try:
             task.run()
             return True
