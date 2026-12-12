@@ -204,6 +204,12 @@ class YaoSaiTask(CombatTask):
                 if result:
                     self.log_info(f"第 {i} 轮检测到 {result}，这一场结束")
                     return result
+                # 逃生判据：已经回到要塞主界面 = 战斗早就结束了，
+                # 只是胜负模板没认出来。再点下去就变成"在主页面乱点"。
+                if self.in_yaosai():
+                    self.log_warning(f"第 {i} 轮：已经在要塞主界面了，"
+                                     f"判定这一场结束（没认到胜负模板）")
+                    return None
 
             self.normal_attack(after_sleep=0.08)
             self.normal_attack(after_sleep=0.10)
