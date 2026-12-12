@@ -47,7 +47,8 @@ WAIT_MAX_ROUNDS = 120        # 最多等多久（轮）
 # 战斗
 BATTLE_MAX_LOOPS = 400
 BATTLE_CHECK_EVERY = 2       # 每几轮查一次胜负模板
-RESULT_POLL_MAX = 90         # 点屏幕中央最多几次
+RESULT_POLL_MAX = 30         # 点屏幕中央最多几次（30 x 3 秒 = 90 秒）
+RESULT_POLL_WAIT = 3.0       # 每次点击后等多久（用户指定 3 秒）
 ROUND_MAX = 30               # 最多打几场
 
 
@@ -235,15 +236,20 @@ class YaoSaiTask(CombatTask):
         return None
 
     def click_center_until_gone(self):
-        """持续点屏幕中央，直到胜负模板消失。"""
+        """持续点屏幕中央，直到胜负模板消失 / 回到要塞。"""
         self.log_info("点屏幕中央收掉结算")
         for i in range(1, RESULT_POLL_MAX + 1):
             if self.should_stop('自动要塞'):
                 return False
             if not self._has_result():
-                self.log_info(f"第 {i} 次点击后胜负模板已消失")
+                self.log_info(f"第 {i} 次检查：胜负模板已消失")
                 return True
+            # 已经回到要塞主界面 = 结算早就收掉了
+            if self.in_yaosai():
+                self.log_info(f"第 {i} 次检查：已经回到要塞主界面，结算结束")
+                return True
+            self.log_info(f"第 {i}/{RESULT_POLL_MAX} 次点屏幕中央收结算")
             self.click_relative(0.5, 0.5)
-            self.sleep(1.0)
-        self.log_warning(f"点了 {RESULT_POLL_MAX} 次仍然有胜负模板")
+            self.sleep(RESULT_POLL_WAIT)
+        self.log_warning(f"点了 {RESULT_POLL_MAX} 次仍然有胜负模板 / 不在要塞")
         return False
