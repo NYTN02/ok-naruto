@@ -197,6 +197,7 @@ config = {
     'my_app': ['src.globals', 'Globals'], #可选. 全局单例对象, 可以存放加载的模型, 使用og.my_app调用
     'onetime_tasks': [  # 用户点击触发的任务
         ["src.tasks.daily_task", "DailyTask"],              # 一键日常（推荐入口）
+        ["src.tasks.yaosai_task", "YaoSaiTask"],            # 自动要塞
         ["src.tasks.qiandao_task", "QianDaoTask"],          # 每日签到
         ["src.tasks.coin_task", "CoinTask"],                # 领取铜币
         ["src.tasks.mission_task", "MissionTask"],          # 任务集会所
@@ -204,7 +205,6 @@ config = {
         ["src.tasks.friend_task", "FriendTask"],            # 好友体力赠送与收取
         ["src.tasks.ranklist_task", "RankListTask"],        # 排行榜点赞
         ["src.tasks.team_praytask", "TeamPrayTask"],        # 组织祈福
-        ["src.tasks.yaosai_task", "YaoSaiTask"],            # 自动要塞
         ["src.tasks.teamfight_task", "TeamFightTask"],      # 小队突袭
         ["src.tasks.noodle_task", "NoodleTask"],            # 领取一乐拉面
         ["src.tasks.jingying_task", "JingYingTask"],        # 精英副本
