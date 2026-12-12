@@ -211,18 +211,22 @@ class YaoSaiTask(CombatTask):
                                      f"判定这一场结束（没认到胜负模板）")
                     return None
 
-            self.normal_attack(after_sleep=0.08)
-            self.normal_attack(after_sleep=0.10)
-            self.skill_1()
-            self.skill_2()
-            self.sleep(0.10)
-            self.ultimate()
-            self.skill_1()
-            self.sleep(0.10)
-            self.substitution()
-            self.secret_scroll()
-            self.summon()
-            self.sleep(0.20)
+            # 前 10 轮把点击打出来：要确认"到底点了没有、点在哪"。
+            # 后面关了，免得刷屏。
+            verbose = i <= 10
+            # 节奏对齐丰饶之间的 battle_loop（那套实测能正常出招）:
+            #   普攻 x2 -> 一技能 -> 二技能 -> 等 0.12 -> 大招 -> 等 0.3
+            # 要塞额外多 替身 / 密卷 / 通灵。
+            self.normal_attack(after_sleep=0.08, log=verbose)
+            self.normal_attack(after_sleep=0.12, log=verbose)
+            self.skill_1(log=verbose)
+            self.skill_2(log=verbose)
+            self.sleep(0.12)
+            self.ultimate(log=verbose)
+            self.substitution(log=verbose)
+            self.secret_scroll(log=verbose)
+            self.summon(log=verbose)
+            self.sleep(0.30)
 
         self.log_warning(f"打了 {BATTLE_MAX_LOOPS} 轮都没出胜负")
         return None
