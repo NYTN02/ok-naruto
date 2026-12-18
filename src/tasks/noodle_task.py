@@ -20,12 +20,20 @@ class NoodleTask(BaseTask):
                 return
             self.sleep(1.5)
 
-            # 2. 依次点击三个拉面
-            for name in ['activity_firstnoodle', 'activity_secondnoodle', 'activity_thirdnoodle']:
-                if self.safe_click_feature(name, threshold=0.8, time_out=3):
-                    self.log_info(f"已点击 {name}")
+            # 2. 依次点击三个拉面（每个位置都可能是普通版或 v2 版界面）
+            #    每组里先试普通模板，找不到再试对应的 v2 模板
+            for group in (('activity_firstnoodle', 'activity_firstnoodlev2'),
+                          ('activity_secondnoodle', 'activity_secondnoodlev2'),
+                          ('activity_thirdnoodle', 'activity_thirdnoodlev2')):
+                clicked = None
+                for name in group:
+                    if self.safe_click_feature(name, threshold=0.8, time_out=3):
+                        clicked = name
+                        break
+                if clicked:
+                    self.log_info(f"已点击 {clicked}")
                 else:
-                    self.log_warning(f"未找到 {name}，跳过")
+                    self.log_warning(f"未找到 {' / '.join(group)}，跳过")
                 self.sleep(1.0)
 
         except Exception as e:
