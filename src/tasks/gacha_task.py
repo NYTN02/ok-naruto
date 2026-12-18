@@ -1,4 +1,5 @@
 from ok import BaseTask
+import re
 import time
 
 
@@ -123,13 +124,17 @@ class GachaTask(BaseTask):
     # ================= OCR 工具 =================
 
     def detect_ocr_text(self, keyword):
-        """OCR 检测屏幕上是否有某关键词，不点击"""
-        boxes = self.wait_ocr(match=[keyword], time_out=1.0)
+        """OCR 检测屏幕上是否有某关键词（**子串匹配**），不点击。
+
+        wait_ocr(match=[普通字符串]) 是精确匹配，OCR 返回带前后缀时认不到；
+        用 re.compile 做子串匹配。
+        """
+        boxes = self.wait_ocr(match=[re.compile(keyword)], time_out=1.0)
         return bool(boxes)
 
     def click_ocr_text(self, keyword, time_out=2.0):
-        """OCR 查找包含关键词的文字并点击"""
-        boxes = self.wait_ocr(match=[keyword], time_out=time_out)
+        """OCR 查找**包含**关键词的文字并点击（子串匹配）。"""
+        boxes = self.wait_ocr(match=[re.compile(keyword)], time_out=time_out)
         if boxes:
             box = boxes[0] if isinstance(boxes, list) else boxes
             self.click_box(box)
