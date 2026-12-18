@@ -1895,6 +1895,19 @@
             ],
             "area": 7735,
             "iscrowd": 0
+        },
+        {
+            "id": 119,
+            "image_id": 26,
+            "category_id": 119,
+            "bbox": [
+                47,
+                181,
+                118,
+                34
+            ],
+            "area": 4012,
+            "iscrowd": 0
         }
     ],
     "categories": [
@@ -2486,6 +2499,11 @@
         {
             "id": 118,
             "name": "activity_thirdnoodle",
+            "supercategory": ""
+        },
+        {
+            "id": 119,
+            "name": "gacha_advance",
             "supercategory": ""
         }
     ]

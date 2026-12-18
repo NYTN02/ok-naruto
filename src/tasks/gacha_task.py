@@ -19,7 +19,10 @@ class GachaTask(BaseTask):
                 return
             self.sleep(1.5)
 
-            # 2. 高级招募（如果有免费次数）
+            # 2. 先切到「高级招募」界面（进来的不一定是高级招募）
+            self.click_advanced_gacha()
+
+            # 3. 高级招募（如果有免费次数）
             self.do_free_gacha('gacha_freegaozhao')
 
             # 3. 左侧往上滑，找"普通招募"
@@ -65,6 +68,31 @@ class GachaTask(BaseTask):
             self.log_info(f"未检测到 {free_feature}，跳过")
 
     # ================= 普通招募查找 =================
+
+    def click_advanced_gacha(self):
+        """OCR 找「高级招募」并点击，切到高级招募界面。
+
+        写法和 click_normal_gacha 一样：先看当前画面有没有，没有就滑动找。
+        """
+        self.log_info("[高级招募] 开始查找")
+        self.sleep(1.0)
+
+        for i in range(6):
+            if self.detect_ocr_text("高级招募"):
+                self.log_info(f"[高级招募] 第 {i+1} 轮检测到'高级招募'")
+                if self.click_ocr_text("高级招募", time_out=2):
+                    self.log_info("已点击'高级招募'")
+                    self.sleep(1.5)
+                    return True
+                else:
+                    self.log_warning("点击'高级招募'失败")
+
+            self.log_info(f"[高级招募] 第 {i+1} 轮滑动查找")
+            self.swipe_relative(0.02, 0.75, 0.02, 0.25, duration=0.4)
+            self.sleep(1.0)
+
+        self.log_warning("[高级招募] 滑动 6 次仍未找到'高级招募'")
+        return False
 
     def click_normal_gacha(self):
         """
