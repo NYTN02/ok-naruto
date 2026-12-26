@@ -359,6 +359,12 @@
             "file_name": "images/4.png",
             "width": 1600,
             "height": 900
+        },
+        {
+            "id": 69,
+            "file_name": "images/0.png",
+            "width": 1600,
+            "height": 900
         }
     ],
     "annotations": [
@@ -1908,6 +1914,19 @@
             ],
             "area": 4012,
             "iscrowd": 0
+        },
+        {
+            "id": 120,
+            "image_id": 69,
+            "category_id": 121,
+            "bbox": [
+                1015,
+                386,
+                43,
+                99
+            ],
+            "area": 4257,
+            "iscrowd": 0
         }
     ],
     "categories": [
@@ -2504,6 +2523,11 @@
         {
             "id": 119,
             "name": "gacha_advance",
+            "supercategory": ""
+        },
+        {
+            "id": 121,
+            "name": "yaosai_text_close",
             "supercategory": ""
         }
     ]

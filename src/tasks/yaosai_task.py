@@ -26,6 +26,9 @@ from src.tasks.combat_task import CombatTask
 YAOSAI_MAIN = 'yaosai_main'
 YAOSAI_WIN = 'yaosai_win'
 YAOSAI_LOSE = 'yaosai_lose'
+# 误点聊天框时出现的关闭按钮（这时 yaosai_main 仍然可见）
+YAOSAI_TEXT_CLOSE = 'yaosai_text_close'
+CHAT_CLOSE_WAIT = 1.0   # 点掉关闭按钮后等多久
 NOT_IN_YAOSAI_MSG = '请在要塞里启动任务！'
 
 # 向右走：直接在 rel(0.266, 0.762) **按住不放**
@@ -128,6 +131,24 @@ class YaoSaiTask(CombatTask):
                    settle_time=settle, after_sleep=WALK_AFTER)
         return True
 
+    def close_chat_if_open(self):
+        """如果误点了聊天框（显示 yaosai_text_close），点掉它。
+
+        此时 yaosai_main 仍然可见，所以不能靠 in_yaosai() 判断。
+        返回 True 表示确实点掉了聊天框。
+        """
+        try:
+            box = self.find_one(YAOSAI_TEXT_CLOSE, threshold=0.8)
+        except Exception as e:
+            self.log_warning(f"查找 {YAOSAI_TEXT_CLOSE} 出错: {e}")
+            return False
+        if not box:
+            return False
+        self.log_info(f"检测到 {YAOSAI_TEXT_CLOSE}（误点了聊天框），点击关闭")
+        self.click_box(box)
+        self.sleep(CHAT_CLOSE_WAIT)
+        return True
+
     def in_yaosai(self):
         """当前是否在要塞主界面。"""
         try:
@@ -165,6 +186,8 @@ class YaoSaiTask(CombatTask):
         for i in range(1, WALK_MAX + 1):
             if self.should_stop('自动要塞'):
                 return False
+            # 误点聊天框时先关掉，再继续往右走
+            self.close_chat_if_open()
             t0 = time.time()
             if not self.hold_at(WALK_TO, WALK_HOLD):
                 return False
